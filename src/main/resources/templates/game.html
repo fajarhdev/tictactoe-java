@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Game</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Tic-Tac-Toe</h1>
+
+        <div class="game-status">
+            <h2 th:if="${game.state == T(com.fwd.tictactoe.GameState).IN_PROGRESS}">
+                Player <span th:text="${game.currentPlayer}">X</span>'s Turn
+            </h2>
+            <h2 th:if="${game.state != T(com.fwd.tictactoe.GameState).IN_PROGRESS}"
+                th:text="${#strings.capitalizeWords(game.state.toString().toLowerCase().replace('_', ' '))}">
+                Game Over
+            </h2>
+        </div>
+
+        <div class="board" th:style="'grid-template-columns: repeat(' + ${game.boardSize} + ', 1fr);'">
+            <div th:each="row, rowStat : ${game.board}" class="board-row">
+                <div th:each="cell, colStat : ${row}" class="board-cell">
+                    <form th:if="${cell == null and game.state == T(com.fwd.tictactoe.GameState).IN_PROGRESS}" action="/move" method="post">
+                        <input type="hidden" name="row" th:value="${rowStat.index}" />
+                        <input type="hidden" name="col" th:value="${colStat.index}" />
+                        <button type="submit" class="cell-button"></button>
+                    </form>
+                    <span th:if="${cell != null}" th:text="${cell}" class="cell-marker" th:classappend="${'player-' + cell}"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-actions">
+            <a href="/" class="button">Start a New Game</a>
+        </div>
+    </div>
+</body>
+</html>
